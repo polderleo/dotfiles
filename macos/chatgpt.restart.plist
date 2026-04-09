@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+
+<!--
+Restart ChatGPT automatically in the background whenever it is closed.
+
+```sh
+# Load chatgpt.restart:
+launchctl load ~/Library/LaunchAgents/chatgpt.restart.plist
+
+# Show if chatgpt.restart is running:
+launchctl list | grep chatgpt.restart
+
+# Unload chatgpt.restart:
+launchctl remove chatgpt.restart
+```
+-->
+
+<plist version="1.0">
+	<dict>
+		<key>Label</key>
+		<string>chatgpt.restart</string>
+
+		<key>ProgramArguments</key>
+		<array>
+			<string>open</string>
+			<string>--hide</string>
+			<string>--wait-apps</string>
+			<string>-a</string>
+			<string>ChatGPT</string>
+		</array>
+
+		<key>RunAtLoad</key>
+		<true />
+
+		<key>KeepAlive</key>
+		<true />
+	</dict>
+</plist>
