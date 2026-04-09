@@ -7,9 +7,6 @@ if test -z "$TMUX" -a "$TERM_PROGRAM" != tmux
     source ~/dotfiles/fish/env.fish
 end
 
-# Add correct new lines for starship prompt
-_spaced_prompts
-
 # Set functions directory to dotfiles
 set -U fish_function_path ~/dotfiles/fish/functions $fish_function_path
 set -U fish_functions_dir ~/dotfiles/fish/functions
