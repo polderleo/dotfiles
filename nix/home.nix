@@ -7,6 +7,7 @@
 }:
 
 let
+  wallpaper = "${configDir}/macos/wallpaper.png";
   shellAliases = {
     # Set the `TERM` env var to fix color display with `delta` as long as lazygit doesn't support Ghostty.
     # Relevant Pull Request: https://github.com/jesseduffield/lazygit/pull/4149
@@ -18,7 +19,6 @@ let
       else
         "sudo nixos-rebuild switch --flake ~/dotfiles";
     svgo = "svgo --config=$HOME/.svgo.config.js";
-    wifi = "nextdns deactivate; open http://neverssl.com; read -P 'Continue? '; nextdns activate";
     ffmpeg = "ffmpeg -hide_banner";
     cat = "bat -p";
     cd = "z";
@@ -38,6 +38,12 @@ let
     gpl = "git pull";
     gro = "git restore";
     gs = "git status";
+
+    # Clone a repo from GitHub via gh interactively
+    gh-clone = "gh repo list --limit 50 | fzf --header \"Select a repo to clone\" | awk \"{print \\$1}\" | xargs gh repo clone";
+
+    # Copy file to clipboard interactively
+    fc = "find . -maxdepth 1 -type f -print0 | fzf --read0 --print0 --header \"Select file to copy\" | xargs -0 -I {} sh -c 'pbcopy < \"$1\"' _ {}";
 
     # Eza (defaults set by home-manager eza enable)
     # la = "eza -a";
@@ -62,7 +68,7 @@ let
   };
 in
 {
-  home.stateVersion = "23.11";
+  home.stateVersion = "26.05";
 
   home.packages = with pkgs; [
     act # Run GitHub Actions locally
@@ -96,8 +102,11 @@ in
     neovim # Modern vim
     ngrok # Reverse proxy, secure tunnels to localhost
     nixfmt # Format nix files
-    nodePackages.svgo # Optimize SVGs
+    svgo # Optimize SVGs
     nushell # Modern alternative shell
+
+    opencode # AI coding agent built for the terminal
+
     pandoc # Document conversion
     postgresql # Database server
     posting # API client for the terminal
@@ -108,13 +117,14 @@ in
     watch # Execute a program periodically
     yq # Process YAML, JSON, XML, CSV and properties documents
 
+    _7zz # 7-Zip file archiver
+
     # Fun
     asciiquarium # Aquarium animation
     cmatrix # Matrix animation
     cowsay # Talking cow
     lolcat # Rainbow colors
     sl # Steam locomotive
-    neofetch # System information tool
   ];
 
   imports = [
@@ -126,6 +136,13 @@ in
 
     ".codex/config.toml" = dotfile "codex/config.toml";
     ".codex/AGENTS.md" = dotfile "codex/AGENTS.md";
+
+    ".agents/" = {
+      source = config.lib.file.mkOutOfStoreSymlink "${configDir}/agents/";
+    };
+
+    ".config/opencode/opencode.jsonc" = dotfile "opencode/opencode.jsonc";
+    ".config/opencode/plugin/my-plugins.ts" = dotfile "opencode/plugin/my-plugins.ts";
 
     ".finicky.ts" = dotfile "finicky/.finicky.ts";
     ".gitconfig" = dotfile "git/.gitconfig";
@@ -174,32 +191,53 @@ in
   #   };
   # };
 
-  # home.activation =
-  # {
-  #   atuinLogin = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-  #     if [ -e ${homePath}/.local/share/atuin/session ]; then
-  #       echo "Atuin session exists already"
-  #     else
-  #       echo "Logging in to Atuin server"
-  #       echo | ${pkgs.atuin}/bin/atuin login \
-  #         -u $(cat ${config.sops.secrets."atuin/username".path}) \
-  #         -p $(cat ${config.sops.secrets."atuin/password".path})
-  #     fi
-  #   '';
+  home.activation =
+    { }
+    # {
+    #   atuinLogin = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    #     if [ -e ${homePath}/.local/share/atuin/session ]; then
+    #       echo "Atuin session exists already"
+    #     else
+    #       echo "Logging in to Atuin server"
+    #       echo | ${pkgs.atuin}/bin/atuin login \
+    #         -u $(cat ${config.sops.secrets."atuin/username".path}) \
+    #         -p $(cat ${config.sops.secrets."atuin/password".path})
+    #     fi
+    #   '';
+    # }
+    // lib.optionalAttrs pkgs.stdenv.isDarwin {
+      setWallpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        /usr/bin/osascript -e 'tell application "Finder" to set desktop picture to POSIX file "${wallpaper}"'
+      '';
 
-  # }
-  # // lib.optionalAttrs pkgs.stdenv.isDarwin {
-  #   copyKeyboardLayout = lib.optionalAttrs pkgs.stdenv.isDarwin ''
-  #     mkdir -p ~/Library/Keyboard\ Layouts/
-  #     cp -R ${configDir}/macos/niklas.keylayout ~/Library/Keyboard\ Layouts/
-  #   '';
-  #   # I would prefer to symlink this file, but macOS seems to ignore symlinks in LaunchAgents
-  #   copyTimematorRestart = lib.optionalAttrs pkgs.stdenv.isDarwin
-  #     ''cp -R ${configDir}/macos/timemator.restart.plist ~/Library/LaunchAgents/'';
-  # };
+      copyKeyboardLayout = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        target_dir="$HOME/Library/Keyboard Layouts"
+        target_bundle="$target_dir/Roman.bundle"
+
+        mkdir -p "$target_dir"
+
+        if [ -e "$target_bundle" ]; then
+          echo "Roman.bundle already exists at $target_bundle; skipping copy."
+        else
+          cp -R ${configDir}/macos/Roman.bundle "$target_dir/"
+        fi
+      '';
+
+      copyChatGPTRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        cp -R ${configDir}/macos/chatgpt.restart.plist ~/Library/LaunchAgents/
+      '';
+
+      # I would prefer to symlink this file, but macOS seems to ignore symlinks in LaunchAgents
+      copyTimematorRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        cp -R ${configDir}/macos/timemator.restart.plist ~/Library/LaunchAgents/
+      '';
+    };
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
+
+  # Disable man cache generation since we're not using a custom man package
+  programs.man.generateCaches = false;
 
   programs.fish = {
     enable = true;
@@ -230,15 +268,6 @@ in
           sha256 = "sha256-MdcZUDRtNJdiyo2l9o5ma7nAX84xEJbGFhAVhK+Zm1w=";
         };
       }
-      # {
-      #   name = "google-cloud-sdk-fish-completion";
-      #   src = pkgs.fetchFromGitHub {
-      #     owner = "lgathy";
-      #     repo = "google-cloud-sdk-fish-completion";
-      #     rev = "bc24b0bf7da2addca377d89feece4487ca0b1e9c";
-      #     sha256 = "sha256-BIbzdxAj3mrf340l4hNkXwA13rIIFnC6BxM6YuJ7/w8=";
-      #   };
-      # }
       {
         name = "autopair.fish";
         src = pkgs.fetchFromGitHub {
@@ -246,24 +275,6 @@ in
           repo = "autopair.fish";
           rev = "1.0.4";
           sha256 = "sha256-s1o188TlwpUQEN3X5MxUlD/2CFCpEkWu83U9O+wg3VU=";
-        };
-      }
-      # {
-      #   name = "grc";
-      #   src = pkgs.fetchFromGitHub {
-      #     owner = "orefalo";
-      #     repo = "grc";
-      #     rev = "68e4325c1f261dfa5153937e7670fde046a0fe56";
-      #     sha256 = "sha256-iHlxCEKYyKHlIpyOz4bwTQ6R0lr7FqZb54/wuWfWQfg=";
-      #   };
-      # }
-      {
-        name = "spaced-prompts.fish";
-        src = pkgs.fetchFromGitHub {
-          owner = "niklasravnsborg";
-          repo = "spaced-prompts.fish";
-          rev = "0.1.1";
-          sha256 = "sha256-J0RdvUwn+r39jNFNus9XYDjwhf8Qh/nZqtRo/BpShh4=";
         };
       }
     ];
@@ -318,25 +329,30 @@ in
     settings = {
       # Use GPG agent
       "use-agent" = true;
-      
+
       # Cipher and digest algorithms
       "cipher-algo" = "AES256";
       "digest-algo" = "SHA512";
-      
+
       # Enable AEAD (Authenticated Encryption with Associated Data)
       "aead-algo" = "OCB";
-      
+
       # Disable compression (security best practice)
       "compress-algo" = "none";
-      
+
       # Personal preferences
       "personal-cipher-preferences" = "AES256";
       "personal-digest-preferences" = "SHA512";
       "personal-compress-preferences" = "none";
-      
+
       # Disable weak/obsolete algorithms
-      "disable-cipher-algo" = [ "3DES" "CAST5" "IDEA" "BLOWFISH" ];
-      
+      "disable-cipher-algo" = [
+        "3DES"
+        "CAST5"
+        "IDEA"
+        "BLOWFISH"
+      ];
+
       # S2K (String-to-Key) settings for password-based encryption
       "s2k-mode" = "3";
       "s2k-digest-algo" = "SHA512";
@@ -422,9 +438,10 @@ in
     settings = {
       promptToReturnFromSubprocess = false;
       git = {
+        overrideGpg = true;
         pagers = [
           {
-            fcolorArg = "always";
+            colorArg = "always";
             pager = "delta --paging=never";
           }
         ];
