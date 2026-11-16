@@ -1,9 +1,8 @@
-
 {
   pkgs,
   lib,
   config,
-  # secretsPath,
+  secretsPath,
   ...
 }:
 
@@ -33,7 +32,6 @@ in
   #     nextdns-config = { };
   #   };
   # };
-
 
   # Create sourcings for zsh and fish
   programs.zsh.enable = true;
@@ -125,10 +123,14 @@ in
       orientation = "bottom"; # or "left" / "right"
 
       # --- Hot corners ---
-      wvous-tl-corner = 2;  # Mission Control
-      wvous-tr-corner = 1;  # Disable
-      wvous-bl-corner = 13; # Lock screen
-      wvous-br-corner = 1;  # Disabled
+      # wvous-tl-corner = 2; # Mission Control
+      # wvous-bl-corner = 13; # Lock screen
+
+      # Disable all hot corners
+      wvous-tl-corner = 1; # Disabled
+      wvous-tr-corner = 1; # Disabled
+      wvous-bl-corner = 1; # Disabled
+      wvous-br-corner = 1; # Disabled
 
       # --- Apps in Dock ---
       persistent-apps = [
@@ -140,15 +142,15 @@ in
 
       # --- Folders / right side ---
       persistent-others = [
-          {
-            folder = {
-              path = "/Users/ldsr/Downloads";
-              showas = "grid";
-              displayas = "stack";
-            };
-          }
-        ];
-      };
+        {
+          folder = {
+            path = "/Users/ldsr/Downloads";
+            showas = "grid";
+            displayas = "stack";
+          };
+        }
+      ];
+    };
 
     screensaver = {
       askForPasswordDelay = 0;
@@ -168,6 +170,9 @@ in
 
       # Disable 'Show Spotlight search', because I use Cmd + Space for Raycast
       defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '<dict><key>enabled</key><false/></dict>'
+
+      # Disable 'Show Finder search window' (Option + Command + Space)
+      defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 65 '<dict><key>enabled</key><false/></dict>'
 
       # Move focus to next window: Option + ` (default is Cmd + `; hotkey id 27)
       defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 27 '<dict><key>enabled</key><true/><key>value</key><dict><key>type</key><string>standard</string><key>parameters</key><array><integer>96</integer><integer>50</integer><integer>524288</integer></array></dict></dict>'
@@ -214,19 +219,22 @@ in
       "gnupg"
       "batt"
       "speedtest-cli"
+      "mas" # App Store CLI
+      "openconnect" # VPN client
     ];
 
     casks = [
       "1password" # Password manager
       "beeper" # Universal chat app
+      "discord" # Voice, video, and text chat
       "chatgpt" # ChatGPT macOS app
+      "cryptomator" # Encrypted cloud storage
       "cursor" # AI-powered code editor
       "ghostty" # Terminal emulator that uses platform-native UI and GPU acceleration
       "google-chrome" # Web browser
       "google-drive" # Client for Google Drive cloud storage
       "karabiner-elements" # Keyboard customizer
       "keepassxc" # Cross-platform password manager
-      "macmediakeyforwarder" # Forward media keys to specific applications
       "notion" # App to write, plan, collaborate, and get organised
       "notion-calendar" # Calendar by Notion
       "raycast" # Control your tools with a few keystrokes
@@ -241,7 +249,6 @@ in
       "visual-studio-code" # Code editor
       "figma" # Design tool
       "adobe-acrobat-reader" # PDF reader
-      "whatsapp" # Messanger
       "capacities"
       "signal" # Messanger,
       "protonvpn"
@@ -257,10 +264,22 @@ in
       "crystalfetch" # easy way to fetch latest Windows
       "tor-browser" # Tor Browser
       "mos"
+      "tailscale-app" # VPN client
+      "t3-code" # Minimal GUI for AI code agents
+      "google-gemini" # Gemini AI tool
+      "lm-studio"
+      "affinity" # Design tool
+      "thebrowsercompany-dia" # Browser
+      "anaconda"
+      "opensuperwhisper"
+      "battle-net"
     ];
 
     masApps = {
       "Bitwarden" = 1352778147;
+      "GoodNotes" = 1444383602;
+      "WireGuard" = 1451685025;
+      "Xcode" = 497799835;
     };
   };
 
@@ -282,8 +301,4 @@ in
 
   system.stateVersion = 5;
 
-  # Ollama service
-  services.ollama = {
-    enable = true;
-  };
 }

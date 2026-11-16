@@ -12,33 +12,74 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    dotfiles-secrets = {
+      url = "git+ssh://git@github.com/polderleo/dotfiles-secrets?shallow=1";
+      flake = false;
+    };
   };
 
-  outputs = inputs:
+  outputs =
+    inputs:
     let
       darwinSystem = "aarch64-darwin";
 
-      myNixpkgs = system:
+      myNixpkgs =
+        system:
         import inputs.nixpkgs {
           inherit system;
           config.allowUnfree = true;
           overlays = [
+            # Disable direnv check since it doesnt work 28.04.2026
             (final: prev: {
-              ollama = inputs.nixpkgs-stable.legacyPackages.${system}.ollama;
+              direnv = prev.direnv.overrideAttrs (_old: {
+                doCheck = false;
+              });
+
+              # nixpkgs-unstable is still on 1.3.13; pin the official 1.4.0 release.
+              bun = prev.bun.overrideAttrs (_old: rec {
+                version = "1.4.0";
+                src = prev.fetchurl {
+                  url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-darwin-aarch64.zip";
+                  hash = "sha256-xmnpf2Fk4cluBwF0jbmN+ndJKQjL2DlMdVcTSnNd44E=";
+                };
+              });
+
+              # tmux 3.7c requires an explicit jemalloc choice on Darwin (calloc bug).
+              # Upstream: https://github.com/NixOS/nixpkgs/pull/555604
+              tmux = prev.tmux.overrideAttrs (old: {
+                buildInputs =
+                  (old.buildInputs or [ ])
+                  ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [ prev.jemalloc ];
+                configureFlags =
+                  (old.configureFlags or [ ])
+                  ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [ "--enable-jemalloc" ];
+              });
             })
-            (import ./nix/overlays/claude.nix)
           ];
         };
+
+      secretsPath = builtins.toString inputs.dotfiles-secrets;
 
       homeManagerConfig = {
         useGlobalPkgs = true;
         users.ldsr = import ./nix/home.nix;
-        sharedModules = [ ./tmux/tmux-module.nix ];
+        sharedModules = [
+          inputs.sops-nix.homeManagerModules.sops
+          ./tmux/tmux-module.nix
+        ];
+        extraSpecialArgs = {
+          inherit secretsPath;
+        };
       };
 
       darwinSystemConfig = inputs.nix-darwin.lib.darwinSystem {
         system = darwinSystem;
         specialArgs = {
+          inherit secretsPath;
           pkgs = myNixpkgs darwinSystem;
         };
         modules = [
@@ -47,7 +88,6 @@
           {
             home-manager = homeManagerConfig;
           }
-          ./nix/ollama.nix
         ];
       };
 
@@ -60,6 +100,8 @@
         packages = with pkgs; [
           nixd
           nixfmt
+          sops
+          age
         ];
       };
 

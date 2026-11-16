@@ -12,6 +12,7 @@ let
     # Set the `TERM` env var to fix color display with `delta` as long as lazygit doesn't support Ghostty.
     # Relevant Pull Request: https://github.com/jesseduffield/lazygit/pull/4149
     lg = "TERM=xterm-256color lazygit";
+    # TODO: uncommet when nushell doesnt fail to build
     man = "batman";
     nix-switch =
       if pkgs.stdenv.isDarwin then
@@ -78,8 +79,9 @@ in
     atuin # Universal history
     # bitwarden-cli # CLI for my password manager
     btop # Resource monitor
+
     bun # Incredibly fast JavaScript runtime
-    claude-code # Claude CLI tool from Anthropic
+
     cloc # Count lines of code
     cloudflared # Cloudflare tunnel
     delta # Syntax-highlighter for git and diff output
@@ -92,6 +94,7 @@ in
     gnused # GNU version of the famous stream editor
     gnutar # GNU version of the tar archiving utility
     go # Go programming language
+    gcc15 # GCC 15 compiler
     google-cloud-sdk # Manage resources and applications hosted on Google Cloud
     helix # Post-modern modal text editor
     htop # Improved top (interactive process viewer)
@@ -104,21 +107,20 @@ in
     ngrok # Reverse proxy, secure tunnels to localhost
     nixfmt # Format nix files
     svgo # Optimize SVGs
-    nushell # Modern alternative shell
-
-    opencode # AI coding agent built for the terminal
+    # nushell # Modern alternative shell
 
     pandoc # Document conversion
+    texliveSmall # LaTeX distribution providing pdflatex, xelatex, etc.
     postgresql # Database server
     posting # API client for the terminal
     restic # Backup program
-    # sops # Editor of encrypted files
+    sops # Editor of encrypted files
     tlrc # client for tldr: collaborative cheatsheets for console commands
     tree # Display directories as trees
     watch # Execute a program periodically
     yq # Process YAML, JSON, XML, CSV and properties documents
 
-    _7zz # 7-Zip file archiver
+    zstd # Fast compression algorithm
 
     # Fun
     asciiquarium # Aquarium animation
@@ -147,7 +149,6 @@ in
     ".finicky.ts" = dotfile "finicky/.finicky.ts";
     ".gitconfig" = dotfile "git/.gitconfig";
     ".gitignore" = dotfile "git/.gitignore";
-    ".ssh/config" = dotfile "ssh/config";
     ".svgo.config.js" = dotfile "svgo/.svgo.config.js";
     ".vimrc" = dotfile "vim/.vimrc";
 
@@ -182,17 +183,16 @@ in
   # For some programs (e.g. `sops`) on macOS this is needed, because they would otherwise look for their config files in `~/Library/Application Support`.
   xdg.enable = true;
 
-  # sops = {
-  #   defaultSopsFile = "${secretsPath}/secrets.yaml";
-  #   age.keyFile = "${homePath}/.config/sops/age/keys.txt";
-  #   secrets = {
-  #     "atuin/username" = { };
-  #     "atuin/password" = { };
-  #     "atuin/key" = {
-  #       path = "${homePath}/.local/share/atuin/key";
-  #     };
-  #   };
-  # };
+  sops = {
+    age.keyFile = "${homePath}/.config/sops/age/keys.txt";
+    age.sshKeyPaths = [ ];
+    secrets.ssh-config = {
+      sopsFile = "${secretsPath}/ssh-config";
+      format = "binary";
+      path = "${homePath}/.ssh/config";
+      mode = "0600";
+    };
+  };
 
   home.activation =
     { }
@@ -226,9 +226,9 @@ in
         fi
       '';
 
-      copyChatGPTRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        cp -R ${configDir}/macos/chatgpt.restart.plist ~/Library/LaunchAgents/
-      '';
+      # copyChatGPTRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      #   cp -R ${configDir}/macos/chatgpt.restart.plist ~/Library/LaunchAgents/
+      # '';
 
       # I would prefer to symlink this file, but macOS seems to ignore symlinks in LaunchAgents
       copyTimematorRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -368,6 +368,10 @@ in
     pinentry.package = if pkgs.stdenv.isDarwin then pkgs.pinentry_mac else pkgs.pinentry;
   };
 
+  services.ollama = {
+    enable = true;
+  };
+
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
@@ -418,6 +422,7 @@ in
     enable = true;
     config.theme = "Coldark-Dark";
 
+    # TODO: uncommet when nushell doesnt fail to build
     extraPackages = with pkgs.bat-extras; [
       batman
     ];
