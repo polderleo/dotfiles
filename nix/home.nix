@@ -15,7 +15,7 @@ let
     # TODO: uncommet when nushell doesnt fail to build
     man = "batman";
     nix-switch =
-      if pkgs.stdenv.isDarwin then
+      if pkgs.stdenv.hostPlatform.isDarwin then
         "sudo darwin-rebuild switch --flake ~/dotfiles"
       else
         "sudo nixos-rebuild switch --flake ~/dotfiles";
@@ -208,7 +208,7 @@ in
     #     fi
     #   '';
     # }
-    // lib.optionalAttrs pkgs.stdenv.isDarwin {
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       setWallpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         /usr/bin/osascript -e 'tell application "Finder" to set desktop picture to POSIX file "${wallpaper}"'
       '';
@@ -365,7 +365,7 @@ in
 
   services.gpg-agent = {
     enable = true;
-    pinentry.package = if pkgs.stdenv.isDarwin then pkgs.pinentry_mac else pkgs.pinentry;
+    pinentry.package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry;
   };
 
   services.ollama = {
