@@ -38,3 +38,5 @@
 	diffFilter = delta --color-only
 [push]
 	autoSetupRemote = true
+[rebase]
+	autoStash = true

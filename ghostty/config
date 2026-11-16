@@ -1,9 +1,8 @@
-# theme = Ayu Mirage
+#theme = Ayu Mirage
 theme = Abernathy
 # theme = ayu_light
-#font-family = Monaspace argon
 #font-family = Monaspace radon
-font-family = GeistMono Nerd Font Mono
+#font-family = GeistMonoNerdFont
 font-thicken = true
 font-size = 15
 adjust-cell-height = 10%
@@ -17,5 +16,3 @@ window-height = 43
 # This allows for terminal software to use Alt as a modifier key
 # I can still use the right option key for umlauts characters like ä, ü, ö of my custom keyboard
 macos-option-as-alt = left
-
-auto-update = off
