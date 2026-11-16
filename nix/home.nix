@@ -59,7 +59,7 @@ let
     o = "open .";
 
     # fast dotfile editing
-    dot = "cursor ~/dotfiles";
+    dot = "zed ~/dotfiles";
   };
   homePath = config.home.homeDirectory;
   configDir = "${homePath}/dotfiles";
@@ -167,6 +167,9 @@ in
     ".config/yazi/yazi.toml" = dotfile "yazi/yazi.toml";
     ".config/yazi/keymap.toml" = dotfile "yazi/keymap.toml";
     ".config/yazi/init.lua" = dotfile "yazi/init.lua";
+
+    # Zed
+    ".config/zed/keymap.json" = dotfile "zed/keymap.json";
 
     # Remove shell-login message
     ".hushlogin" = dotfile ".hushlogin";
