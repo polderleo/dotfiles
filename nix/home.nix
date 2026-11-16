@@ -134,12 +134,11 @@ in
   home.file = {
     ".env.sh" = dotfile "shell/.env.sh";
 
-    ".codex/config.toml" = dotfile "codex/config.toml";
-    ".codex/AGENTS.md" = dotfile "codex/AGENTS.md";
+    ".codex/AGENTS.md" = dotfile ".agents/AGENTS.md";
 
-    ".agents/" = {
-      source = config.lib.file.mkOutOfStoreSymlink "${configDir}/agents/";
-    };
+    ".claude/CLAUDE.md" = dotfile ".agents/AGENTS.md";
+
+    ".agents/" = dotfile ".agents/";
 
     ".config/opencode/opencode.jsonc" = dotfile "opencode/opencode.jsonc";
     ".config/opencode/plugin/my-plugins.ts" = dotfile "opencode/plugin/my-plugins.ts";
