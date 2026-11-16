@@ -476,9 +476,9 @@ in
           unstagedChangesColor = [ "#ed8796" ];
           defaultFgColor = [ "#cad3f5" ];
           searchingActiveBorderColor = [ "#eed49f" ];
-        };
-        authorColors = {
-          "*" = "#b7bdf8";
+          authorColors = {
+            "*" = "#b7bdf8";
+          };
         };
       };
       update = {
