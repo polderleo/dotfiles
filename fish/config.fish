@@ -13,18 +13,30 @@ set -U fish_functions_dir ~/dotfiles/fish/functions
 
 # Helper function to save functions to dotfiles
 function dotsave --description 'Save current function to dotfiles'
-    set funcname (echo $history[1] | string match -r 'function\s+(\w+)' | string replace 'function ' '' | string replace ' ' '')
+    # string match -r emits full match then capture groups — use [2] for (\w+), not the whole list
+    set -l m (string match -r 'function\s+(\w+)' $history[1])
+    set -l funcname $m[2]
     if test -n "$funcname"
-        funcsave ~/dotfiles/fish/functions/$funcname
+        funcsave -d ~/dotfiles/fish/functions -- $funcname
         echo "Function '$funcname' saved to dotfiles"
     else
         echo "Could not determine function name from history"
     end
 end
 
-# Init Atuin
+# Init Atuin. Override fzf.fish's Ctrl-R history binding with Atuin.
 ATUIN_NOBIND=true atuin init fish | source
-bind \ca _atuin_search
+bind \cr _atuin_search
+bind -M insert \cr _atuin_search
+# Keep Fish's default prefix-based history navigation on Up.
+bind up up-or-search
+bind -M insert up up-or-search
+# Restore Ctrl-A's conventional beginning-of-line behavior.
+bind \ca beginning-of-line
+bind -M insert \ca beginning-of-line
+
+# Atuin AI: type ? at an empty prompt to describe the command you want.
+atuin ai init fish | source
 
 # Config any-nix-shell
 any-nix-shell fish | source

@@ -51,6 +51,7 @@ let
     # lla = "eza -la";
     # ls = "eza";
     # lt = "eza --tree";
+    ll = "eza -l --sort=modified";
 
     # clear
     c = "clear";
