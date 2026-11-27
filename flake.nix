@@ -99,12 +99,7 @@
       # Standalone Home Manager for Linux machines where I only get a user account.
       linuxHomeConfig = inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = myNixpkgs linuxSystem;
-        modules = homeModules ++ [
-          {
-            home.username = "ldsr";
-            home.homeDirectory = "/home/ldsr";
-          }
-        ];
+        modules = homeModules ++ [ ./nix/home-linux.nix ];
       };
 
       pkgs = inputs.nixpkgs.legacyPackages.${darwinSystem};
