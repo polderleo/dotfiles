@@ -224,7 +224,6 @@ in
     ];
 
     casks = [
-      "1password" # Password manager
       "beeper" # Universal chat app
       "discord" # Voice, video, and text chat
       "chatgpt" # ChatGPT macOS app
@@ -259,7 +258,6 @@ in
       "daisydisk" # Disk usage analyzer
       "codex" # Codex tool
       "codex-app" # Codex app
-      "wispr-flow" # The voice-to-text AI that turns speech into clear, polished writing in every app.
       "utm" # Virtualization tool
       "crystalfetch" # easy way to fetch latest Windows
       "tor-browser" # Tor Browser
@@ -270,7 +268,7 @@ in
       "lm-studio"
       "affinity" # Design tool
       "thebrowsercompany-dia" # Browser
-      "anaconda"
+      "crest-browser" # Browser
       "opensuperwhisper"
       "battle-net"
     ];
