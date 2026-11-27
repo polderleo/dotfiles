@@ -20,19 +20,6 @@ in
   # Disable management of the nix installation via nix-darwin since I'm using Determinate Nix
   nix.enable = false;
 
-  # sops = {
-  #   defaultSopsFile = "${secretsPath}/secrets.yaml";
-  #   age.keyFile = "${home}/.config/sops/age/keys.txt";
-
-  #   # Disable automatic key generation
-  #   age.sshKeyPaths = [ ];
-  #   gnupg.sshKeyPaths = [ ];
-
-  #   secrets = {
-  #     nextdns-config = { };
-  #   };
-  # };
-
   # Create sourcings for zsh and fish
   programs.zsh.enable = true;
   programs.fish.enable = true;

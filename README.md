@@ -1,11 +1,12 @@
-# Niks dotfiles
+# Leopolds dotfiles
 
-This is my personal dotfiles repository. It is managed with [Nix](https://nixos.org/) and [Nix-darwin](https://github.com/LnL7/nix-darwin). I use these dotfiles on macOS and on NixOS. But this guide is only for macOS.
+My Mac runs on [nix-darwin](https://github.com/nix-darwin/nix-darwin) with [Home Manager](https://github.com/nix-community/home-manager). On Linux machines where I only get a user account, Home Manager runs standalone with the same shell setup.
 
-## Setup
+## Mac setup
 
 - [Install Nix](https://github.com/DeterminateSystems/nix-installer)
 - Clone this repo to `~/dotfiles`
+- Put the age key for the secrets at `~/.config/sops/age/keys.txt`
 - Run `nix run nix-darwin -- switch --flake ~/dotfiles`
 - Import uBlock setting via the import features in browser
 
@@ -28,13 +29,6 @@ On Linux machines where I only get a user account, Home Manager runs standalone 
 
 ## SSH Setup
 
-Generate new keyfile: `ssh-keygen -t ed25519 -C "niklasravnsborg@gmail.com"`  
+Generate new keyfile: `ssh-keygen -t ed25519`  
 Change password: `ssh-keygen -p -f ~/.ssh/id_ed25519`  
 Add password to keychain: `ssh-add --apple-use-keychain ~/.ssh/id_ed25519`
-
-## Connect with public network
-
-- Deactivate NextDNS: `nextdns deactivate`
-- Connect to network
-- Clear DNS cache: `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`
-- Reactivate NextDNS: `nextdns activate`
