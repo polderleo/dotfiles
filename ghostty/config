@@ -16,3 +16,6 @@ window-height = 43
 # This allows for terminal software to use Alt as a modifier key
 # I can still use the right option key for umlauts characters like ä, ü, ö of my custom keyboard
 macos-option-as-alt = left
+
+# Copy Ghostty's terminfo to SSH hosts on first connect, so remotes know `xterm-ghostty`
+shell-integration-features = ssh-terminfo
