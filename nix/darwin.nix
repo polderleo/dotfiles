@@ -1,20 +1,11 @@
 {
   pkgs,
-  lib,
-  config,
-  secretsPath,
   ...
 }:
-
-with lib;
 
 let
   home = "/Users/ldsr";
   configDir = "${home}/dotfiles";
-  appicon = name: {
-    path = "/Applications/${name}.app";
-    icon = "${configDir}/macos/icons/${name}.icns";
-  };
 in
 {
   # Disable management of the nix installation via nix-darwin since I'm using Determinate Nix
@@ -25,24 +16,6 @@ in
   programs.fish.enable = true;
 
   users.users.ldsr.home = home;
-
-  # Your Terminal emulator might need Full Disk Access to change icons for all applications
-  # environment.customIcons = {
-  #   enable = true;
-  #   icons = map appicon [
-  #     "calibre"
-  #     "ImageOptim"
-  #     "kitty"
-  #     "LogSeq"
-  #     "Microsoft Excel"
-  #     "Microsoft OneNote"
-  #     "Microsoft Teams"
-  #     "Microsoft Word"
-  #     "Spotify"
-  #     "Telegram"
-  #     "Visual Studio Code"
-  #   ];
-  # };
 
   system.primaryUser = "ldsr";
 

@@ -23,10 +23,6 @@ On Linux machines where I only get a user account, Home Manager runs standalone 
 
 `softwareupdate -ia`
 
-## System cleanup
-
-`./cleanup.sh`
-
 ## SSH Setup
 
 Generate new keyfile: `ssh-keygen -t ed25519`  

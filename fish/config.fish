@@ -65,6 +65,3 @@ if test -d /opt/homebrew/share/fish/vendor_completions.d
 else if test -d /usr/local/share/fish/vendor_completions.d
     set -p fish_complete_path /usr/local/share/fish/vendor_completions.d
 end
-
-# Temporarily disabled due to micromamba build failure
-# eval "$(micromamba shell hook --shell fish)"

@@ -9,7 +9,6 @@ let
     # Set the `TERM` env var to fix color display with `delta` as long as lazygit doesn't support Ghostty.
     # Relevant Pull Request: https://github.com/jesseduffield/lazygit/pull/4149
     lg = "TERM=xterm-256color lazygit";
-    # TODO: uncommet when nushell doesnt fail to build
     man = "batman";
     nix-switch =
       if pkgs.stdenv.hostPlatform.isDarwin then
@@ -40,12 +39,7 @@ let
     # Clone a repo from GitHub via gh interactively
     gh-clone = "gh repo list --limit 50 | fzf --header \"Select a repo to clone\" | awk \"{print \\$1}\" | xargs gh repo clone";
 
-    # Eza (defaults set by home-manager eza enable)
-    # la = "eza -a";
-    # ll = "eza -l";
-    # lla = "eza -la";
-    # ls = "eza";
-    # lt = "eza --tree";
+    # Home Manager's eza module adds la, ll, lla, ls and lt; this replaces its ll
     ll = "eza -l --sort=modified";
 
     # clear
@@ -78,7 +72,6 @@ in
     fnm # Node version manager
     gh # GitHub command-line tool
     git # Version control system
-    # gitui # Terminal ui for git (temporarily disabled due to build failure with assembly code)
     gnused # GNU version of the famous stream editor
     gnutar # GNU version of the tar archiving utility
     go # Go programming language
@@ -90,12 +83,10 @@ in
     imagemagick # Manipulate images in many formats
     less # Pager program
     micro # Modern terminal-based text editor
-    # micromamba # Environment manager (temporarily disabled due to build failure with fmt)
     neovim # Modern vim
     ngrok # Reverse proxy, secure tunnels to localhost
     nixfmt # Format nix files
     svgo # Optimize SVGs
-    # nushell # Modern alternative shell
 
     pandoc # Document conversion
     texliveSmall # LaTeX distribution providing pdflatex, xelatex, etc.
@@ -123,8 +114,6 @@ in
   ];
 
   home.file = {
-    ".env.sh" = dotfile "shell/.env.sh";
-
     ".codex/AGENTS.md" = dotfile ".agents/AGENTS.md";
 
     ".claude/CLAUDE.md" = dotfile ".agents/AGENTS.md";
@@ -146,11 +135,8 @@ in
 
     ".config/atuin/config.toml" = dotfile "atuin/config.toml";
     ".config/ghostty/config" = dotfile "ghostty/config";
-    ".config/gitui/key_bindings.ron" = dotfile "gitui/key_bindings.ron";
-    ".config/gitui/theme.ron" = dotfile "gitui/theme.ron";
     ".config/helix/config.toml" = dotfile "helix/config.toml";
     ".config/helix/themes/my_theme.toml" = dotfile "helix/my_theme.toml";
-    ".config/kitty/kitty.conf" = dotfile "kitty/kitty.conf";
     ".config/nix/nix.conf" = dotfile "nix/nix.conf";
     ".config/posting/config.yaml" = dotfile "posting/config.yaml";
     ".local/share/posting/themes/my_theme.yaml" = dotfile "posting/themes/my_theme.yaml";
@@ -221,44 +207,6 @@ in
       }
     ];
   };
-
-  # programs.zsh = {
-  #   enable = true;
-
-  #   autosuggestion.enable = true;
-  #   syntaxHighlighting.enable = true;
-
-  #   initExtraFirst = ''
-  #     # Set PATH and environment
-  #     source ~/.env.sh
-  #   '';
-
-  #   initExtra = ''
-  #     # Ignore commands in history that begin with a space
-  #     # https://dev.to/epranka/hide-the-exported-env-variables-from-the-history-49ni
-  #     export HISTCONTROL=ignorespace
-
-  #     # Bind Alt+Left and Alt+Right to move between words
-  #     bindkey "^[[1;3C" forward-word
-  #     bindkey "^[[1;3D" backward-word
-
-  #     # Setup Atuin
-  #     eval "$(ATUIN_NOBIND=true atuin init zsh)"
-  #     bindkey '^a' atuin-search
-
-  #     # This adds a blank line before each command output for better readability
-  #     function precmd { echo }
-  #   '';
-
-  #   shellAliases = shellAliases;
-
-  #   antidote = {
-  #     enable = true;
-  #     plugins = [
-  #       "wintermi/zsh-gcloud"
-  #     ];
-  #   };
-  # };
 
   programs.gpg = {
     enable = true;
@@ -358,7 +306,6 @@ in
     enable = true;
     config.theme = "Coldark-Dark";
 
-    # TODO: uncommet when nushell doesnt fail to build
     extraPackages = with pkgs.bat-extras; [
       batman
     ];

@@ -59,10 +59,6 @@ in
       fi
     '';
 
-    # copyChatGPTRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    #   cp -R ${configDir}/macos/chatgpt.restart.plist ~/Library/LaunchAgents/
-    # '';
-
     # I would prefer to symlink this file, but macOS seems to ignore symlinks in LaunchAgents
     copyTimematorRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       cp -R ${configDir}/macos/timemator.restart.plist ~/Library/LaunchAgents/

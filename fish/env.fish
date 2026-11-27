@@ -1,7 +1,3 @@
-# Essentially the same as `shell/.env.sh`, but for fish. Sourcing `shell/.env.sh`
-# directly with something like `bass` or `plugin-foreign-env` worked, but it it
-# added ~200ms to shell startup time, which is quite a lot.
-
 # GUI apps (e.g. Zed) launched from launchd inherit `__ETC_PROFILE_NIX_SOURCED`
 # but a PATH stripped of the Nix profile dirs. That guard makes `nix-daemon.fish`
 # exit early without re-adding them, so `atuin`/`fnm`/`any-nix-shell` go missing.

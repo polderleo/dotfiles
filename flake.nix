@@ -76,7 +76,6 @@
       darwinSystemConfig = inputs.nix-darwin.lib.darwinSystem {
         system = darwinSystem;
         specialArgs = {
-          inherit secretsPath;
           pkgs = myNixpkgs darwinSystem;
         };
         modules = [
