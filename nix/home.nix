@@ -1,13 +1,10 @@
 {
   pkgs,
   config,
-  lib,
-  secretsPath,
   ...
 }:
 
 let
-  wallpaper = "${configDir}/macos/wallpaper.png";
   shellAliases = {
     # Set the `TERM` env var to fix color display with `delta` as long as lazygit doesn't support Ghostty.
     # Relevant Pull Request: https://github.com/jesseduffield/lazygit/pull/4149
@@ -43,9 +40,6 @@ let
     # Clone a repo from GitHub via gh interactively
     gh-clone = "gh repo list --limit 50 | fzf --header \"Select a repo to clone\" | awk \"{print \\$1}\" | xargs gh repo clone";
 
-    # Copy file to clipboard interactively
-    fc = "find . -maxdepth 1 -type f -print0 | fzf --read0 --print0 --header \"Select file to copy\" | xargs -0 -I {} sh -c 'pbcopy < \"$1\"' _ {}";
-
     # Eza (defaults set by home-manager eza enable)
     # la = "eza -a";
     # ll = "eza -l";
@@ -56,12 +50,6 @@ let
 
     # clear
     c = "clear";
-
-    # open here
-    o = "open .";
-
-    # fast dotfile editing
-    dot = "zed ~/dotfiles";
   };
   homePath = config.home.homeDirectory;
   configDir = "${homePath}/dotfiles";
@@ -151,7 +139,6 @@ in
     ".config/opencode/opencode.jsonc" = dotfile "opencode/opencode.jsonc";
     ".config/opencode/plugin/my-plugins.ts" = dotfile "opencode/plugin/my-plugins.ts";
 
-    ".finicky.ts" = dotfile "finicky/.finicky.ts";
     ".gitconfig" = dotfile "git/.gitconfig";
     ".gitignore" = dotfile "git/.gitignore";
     ".svgo.config.js" = dotfile "svgo/.svgo.config.js";
@@ -187,59 +174,6 @@ in
   # This sets the `XDG_CONFIG_HOME` environment variable to `~/.config`.
   # For some programs (e.g. `sops`) on macOS this is needed, because they would otherwise look for their config files in `~/Library/Application Support`.
   xdg.enable = true;
-
-  sops = {
-    age.keyFile = "${homePath}/.config/sops/age/keys.txt";
-    age.sshKeyPaths = [ ];
-    secrets.ssh-config = {
-      sopsFile = "${secretsPath}/ssh-config";
-      format = "binary";
-      path = "${homePath}/.ssh/config";
-      mode = "0600";
-    };
-  };
-
-  home.activation =
-    { }
-    # {
-    #   atuinLogin = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    #     if [ -e ${homePath}/.local/share/atuin/session ]; then
-    #       echo "Atuin session exists already"
-    #     else
-    #       echo "Logging in to Atuin server"
-    #       echo | ${pkgs.atuin}/bin/atuin login \
-    #         -u $(cat ${config.sops.secrets."atuin/username".path}) \
-    #         -p $(cat ${config.sops.secrets."atuin/password".path})
-    #     fi
-    #   '';
-    # }
-    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-      setWallpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        /usr/bin/osascript -e 'tell application "Finder" to set desktop picture to POSIX file "${wallpaper}"'
-      '';
-
-      copyKeyboardLayout = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        target_dir="$HOME/Library/Keyboard Layouts"
-        target_bundle="$target_dir/Roman.bundle"
-
-        mkdir -p "$target_dir"
-
-        if [ -e "$target_bundle" ]; then
-          echo "Roman.bundle already exists at $target_bundle; skipping copy."
-        else
-          cp -R ${configDir}/macos/Roman.bundle "$target_dir/"
-        fi
-      '';
-
-      # copyChatGPTRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      #   cp -R ${configDir}/macos/chatgpt.restart.plist ~/Library/LaunchAgents/
-      # '';
-
-      # I would prefer to symlink this file, but macOS seems to ignore symlinks in LaunchAgents
-      copyTimematorRestart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        cp -R ${configDir}/macos/timemator.restart.plist ~/Library/LaunchAgents/
-      '';
-    };
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
@@ -371,10 +305,6 @@ in
   services.gpg-agent = {
     enable = true;
     pinentry.package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry;
-  };
-
-  services.ollama = {
-    enable = true;
   };
 
   programs.direnv = {

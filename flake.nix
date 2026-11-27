@@ -64,17 +64,10 @@
 
       secretsPath = builtins.toString inputs.dotfiles-secrets;
 
-      homeManagerConfig = {
-        useGlobalPkgs = true;
-        users.ldsr = import ./nix/home.nix;
-        sharedModules = [
-          inputs.sops-nix.homeManagerModules.sops
-          ./tmux/tmux-module.nix
-        ];
-        extraSpecialArgs = {
-          inherit secretsPath;
-        };
-      };
+      homeModules = [
+        ./tmux/tmux-module.nix
+        ./nix/home.nix
+      ];
 
       darwinSystemConfig = inputs.nix-darwin.lib.darwinSystem {
         system = darwinSystem;
@@ -86,7 +79,16 @@
           ./nix/darwin.nix
           inputs.home-manager.darwinModules.home-manager
           {
-            home-manager = homeManagerConfig;
+            home-manager = {
+              useGlobalPkgs = true;
+              users.ldsr.imports = homeModules ++ [
+                inputs.sops-nix.homeManagerModules.sops
+                ./nix/home-darwin.nix
+              ];
+              extraSpecialArgs = {
+                inherit secretsPath;
+              };
+            };
           }
         ];
       };
