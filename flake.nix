@@ -19,6 +19,11 @@
     flake-utils.url = "github:numtide/flake-utils";
     # Not following our nixpkgs, so its packages come prebuilt from cache.numtide.com.
     llm-agents.url = "github:numtide/llm-agents.nix";
+    # Prebuilt Rex server and its Home Manager module, from the channel the Mac app uses.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     dotfiles-secrets = {
       url = "git+ssh://git@github.com/polderleo/dotfiles-secrets?shallow=1";
       flake = false;
@@ -102,7 +107,10 @@
       # Standalone Home Manager for Linux machines where I only get a user account.
       linuxHomeConfig = inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = myNixpkgs linuxSystem;
-        modules = homeModules ++ [ ./nix/home-linux.nix ];
+        modules = homeModules ++ [
+          inputs.rex.homeManagerModules.default
+          ./nix/home-linux.nix
+        ];
         extraSpecialArgs = {
           llmAgents = inputs.llm-agents.packages.${linuxSystem};
         };

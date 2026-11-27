@@ -12,4 +12,14 @@
     # T3 Code server, the `t3` command. Its wrapper puts claude, codex and other agent CLIs on its PATH.
     llmAgents.t3code
   ];
+
+  # Personal Rex server as a systemd user service. Lingering is on, so it keeps running while I'm logged out.
+  services.rex.enable = true;
+
+  # Home Manager writes ~/.ssh/config only with this on. Rex adds its guard there so ssh from a Rex terminal
+  # sends xterm-256color to hosts without the xterm-rex terminfo.
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+  };
 }
