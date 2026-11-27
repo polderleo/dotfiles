@@ -15,7 +15,7 @@ let
       if pkgs.stdenv.hostPlatform.isDarwin then
         "sudo darwin-rebuild switch --flake ~/dotfiles"
       else
-        "sudo nixos-rebuild switch --flake ~/dotfiles";
+        "home-manager switch --flake ~/dotfiles";
     svgo = "svgo --config=$HOME/.svgo.config.js";
     ffmpeg = "ffmpeg -hide_banner";
     cat = "bat -p";
@@ -304,7 +304,8 @@ in
 
   services.gpg-agent = {
     enable = true;
-    pinentry.package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry;
+    pinentry.package =
+      if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-curses;
   };
 
   programs.direnv = {

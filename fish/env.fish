@@ -10,10 +10,11 @@ fish_add_path --prepend --global /nix/var/nix/profiles/default/bin
 fish_add_path --prepend --global /run/current-system/sw/bin
 fish_add_path --prepend --global $HOME/.nix-profile/bin
 
-# Add Homebrew to PATH
-# TODO: Remove this once we're using nix-homebrew again
-set -a PATH /opt/homebrew/bin
-set -a PATH /opt/homebrew/sbin
+# Add Homebrew to PATH on the Mac
+if test -d /opt/homebrew
+    set -a PATH /opt/homebrew/bin
+    set -a PATH /opt/homebrew/sbin
+end
 
 # Add bun bin
 set -a PATH $HOME/.bun/bin

@@ -26,6 +26,7 @@
     inputs:
     let
       darwinSystem = "aarch64-darwin";
+      linuxSystem = "x86_64-linux";
 
       myNixpkgs =
         system:
@@ -39,21 +40,24 @@
                 doCheck = false;
               });
 
-              # nixpkgs-unstable is still on 1.3.13; pin the official 1.4.0 release.
-              bun = prev.bun.overrideAttrs (_old: rec {
-                version = "1.4.0";
-                src = prev.fetchurl {
-                  url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-darwin-aarch64.zip";
-                  hash = "sha256-xmnpf2Fk4cluBwF0jbmN+ndJKQjL2DlMdVcTSnNd44E=";
-                };
-              });
+              # nixpkgs-unstable is still on 1.3.13; pin the official 1.4.0 release on the Mac.
+              bun =
+                if prev.stdenv.hostPlatform.isDarwin then
+                  prev.bun.overrideAttrs (_old: rec {
+                    version = "1.4.0";
+                    src = prev.fetchurl {
+                      url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-darwin-aarch64.zip";
+                      hash = "sha256-xmnpf2Fk4cluBwF0jbmN+ndJKQjL2DlMdVcTSnNd44E=";
+                    };
+                  })
+                else
+                  prev.bun;
 
               # tmux 3.7c requires an explicit jemalloc choice on Darwin (calloc bug).
               # Upstream: https://github.com/NixOS/nixpkgs/pull/555604
               tmux = prev.tmux.overrideAttrs (old: {
                 buildInputs =
-                  (old.buildInputs or [ ])
-                  ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [ prev.jemalloc ];
+                  (old.buildInputs or [ ]) ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [ prev.jemalloc ];
                 configureFlags =
                   (old.configureFlags or [ ])
                   ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [ "--enable-jemalloc" ];
@@ -93,6 +97,17 @@
         ];
       };
 
+      # Standalone Home Manager for Linux machines where I only get a user account.
+      linuxHomeConfig = inputs.home-manager.lib.homeManagerConfiguration {
+        pkgs = myNixpkgs linuxSystem;
+        modules = homeModules ++ [
+          {
+            home.username = "ldsr";
+            home.homeDirectory = "/home/ldsr";
+          }
+        ];
+      };
+
       pkgs = inputs.nixpkgs.legacyPackages.${darwinSystem};
     in
     {
@@ -108,5 +123,8 @@
       };
 
       darwinConfigurations."Leopolds-MacBook-Air" = darwinSystemConfig;
+
+      # `home-manager switch --flake ~/dotfiles` picks this by username.
+      homeConfigurations.ldsr = linuxHomeConfig;
     };
 }
