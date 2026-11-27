@@ -23,6 +23,10 @@ On Linux machines where I only get a user account, Home Manager runs standalone 
 
 `softwareupdate -ia`
 
+## System cleanup
+
+`./cleanup.sh` prunes Homebrew and deletes Nix generations older than 30 days.
+
 ## SSH Setup
 
 Generate new keyfile: `ssh-keygen -t ed25519`  
