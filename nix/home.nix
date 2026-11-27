@@ -140,6 +140,11 @@ in
     ".codex/AGENTS.md" = dotfile ".agents/AGENTS.md";
 
     ".claude/CLAUDE.md" = dotfile ".agents/AGENTS.md";
+    ".claude/skills/" = dotfile ".agents/skills/";
+    ".claude/settings.json" = dotfile "claude/settings.json";
+
+    ".gemini/config/AGENTS.md" = dotfile ".agents/AGENTS.md";
+    ".gemini/config/skills/" = dotfile ".agents/skills/";
 
     ".agents/" = dotfile ".agents/";
 
