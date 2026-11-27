@@ -16,6 +16,7 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    flake-utils.url = "github:numtide/flake-utils";
     # Not following our nixpkgs, so its packages come prebuilt from cache.numtide.com.
     llm-agents.url = "github:numtide/llm-agents.nix";
     dotfiles-secrets = {
@@ -106,21 +107,26 @@
           llmAgents = inputs.llm-agents.packages.${linuxSystem};
         };
       };
-
-      pkgs = inputs.nixpkgs.legacyPackages.${darwinSystem};
     in
-    {
-      formatter.${darwinSystem} = pkgs.nixfmt;
+    inputs.flake-utils.lib.eachSystem [ darwinSystem linuxSystem ] (
+      system:
+      let
+        pkgs = inputs.nixpkgs.legacyPackages.${system};
+      in
+      {
+        formatter = pkgs.nixfmt;
 
-      devShells.${darwinSystem}.default = pkgs.mkShell {
-        packages = with pkgs; [
-          nixd
-          nixfmt
-          sops
-          age
-        ];
-      };
-
+        devShells.default = pkgs.mkShell {
+          packages = with pkgs; [
+            nixd
+            nixfmt
+            sops
+            age
+          ];
+        };
+      }
+    )
+    // {
       darwinConfigurations."Leopolds-MacBook-Air" = darwinSystemConfig;
 
       # `home-manager switch --flake ~/dotfiles` picks this by username.
