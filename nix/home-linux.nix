@@ -11,6 +11,8 @@
 
     # T3 Code server, the `t3` command. Its wrapper puts claude, codex and other agent CLIs on its PATH.
     llmAgents.t3code
+    # Antigravity CLI. T3 Code runs `agy agentapi` for its Antigravity provider.
+    llmAgents.antigravity-cli
   ];
 
   # Personal Rex server as a systemd user service. Lingering is on, so it keeps running while I'm logged out.
