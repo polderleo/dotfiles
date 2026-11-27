@@ -16,6 +16,8 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Not following our nixpkgs, so its packages come prebuilt from cache.numtide.com.
+    llm-agents.url = "github:numtide/llm-agents.nix";
     dotfiles-secrets = {
       url = "git+ssh://git@github.com/polderleo/dotfiles-secrets?shallow=1";
       flake = false;
@@ -100,6 +102,9 @@
       linuxHomeConfig = inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = myNixpkgs linuxSystem;
         modules = homeModules ++ [ ./nix/home-linux.nix ];
+        extraSpecialArgs = {
+          llmAgents = inputs.llm-agents.packages.${linuxSystem};
+        };
       };
 
       pkgs = inputs.nixpkgs.legacyPackages.${darwinSystem};
