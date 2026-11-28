@@ -228,7 +228,6 @@ in
       "lm-studio"
       "affinity" # Design tool
       "thebrowsercompany-dia" # Browser
-      "crest-browser" # Browser
       "opensuperwhisper"
       "battle-net"
     ];
