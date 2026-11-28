@@ -4,15 +4,16 @@
 import type { FinickyConfig } from "/Applications/Finicky.app/Contents/Resources/finicky.d.ts";
 
 export default {
-  defaultBrowser: "Arc",
+  defaultBrowser: "Yab",
   options: {
     checkForUpdates: false,
+    hideIcon: true,
     logRequests: false,
   },
   handlers: [
     {
       match: "meet.google.com/*",
-      browser: "Arc",
+      browser: "Yab",
     },
     {
       match: "open.spotify.com/*",
