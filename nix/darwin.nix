@@ -228,6 +228,7 @@ in
       "lm-studio"
       "affinity" # Design tool
       "thebrowsercompany-dia" # Browser
+      "finicky" # Routes links to browsers and apps, see finicky/.finicky.ts
       "opensuperwhisper"
       "battle-net"
     ];
