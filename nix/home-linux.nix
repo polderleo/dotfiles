@@ -1,5 +1,10 @@
 # Home Manager settings for Linux user accounts. Imported next to `home.nix` in `flake.nix`.
-{ pkgs, llmAgents, ... }:
+{
+  pkgs,
+  config,
+  llmAgents,
+  ...
+}:
 
 {
   home.username = "ldsr";
@@ -25,4 +30,14 @@
     enable = true;
     enableDefaultConfig = false;
   };
+
+  # Override the shared GPG signing setup in git/.gitconfig with this machine's SSH signing key.
+  home.file.".gitconfig.local".text = ''
+    [gpg]
+    	format = ssh
+    [user]
+    	signingkey = ${config.home.homeDirectory}/.ssh/id_ed25519_signing.pub
+    [gpg "ssh"]
+    	allowedSignersFile = ${config.home.homeDirectory}/.ssh/allowed_signers
+  '';
 }

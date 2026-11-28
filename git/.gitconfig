@@ -40,3 +40,5 @@
 	autoSetupRemote = true
 [rebase]
 	autoStash = true
+[include]
+	path = ~/.gitconfig.local
