@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  pkgs,
   secretsPath,
   ...
 }:
@@ -57,6 +58,12 @@ in
       else
         cp -R ${configDir}/macos/Roman.bundle "$target_dir/"
       fi
+    '';
+
+    # Finicky picks the browser for each link, see finicky/.finicky.ts.
+    # defaultbrowser does nothing if Finicky is already the default, so macOS asks for confirmation only once.
+    setDefaultBrowser = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      ${pkgs.defaultbrowser}/bin/defaultbrowser finicky
     '';
 
     # I would prefer to symlink this file, but macOS seems to ignore symlinks in LaunchAgents
