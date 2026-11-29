@@ -56,7 +56,6 @@ in
 
   home.packages = with pkgs; [
     act # Run GitHub Actions locally
-    age # Secure file encryption
     any-nix-shell # Run nix-shell in any directory
     atuin # Universal history
     # bitwarden-cli # CLI for my password manager
@@ -93,7 +92,6 @@ in
     postgresql # Database server
     posting # API client for the terminal
     restic # Backup program
-    sops # Editor of encrypted files
     tlrc # client for tldr: collaborative cheatsheets for console commands
     tree # Display directories as trees
     watch # Execute a program periodically
