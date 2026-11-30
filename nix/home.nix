@@ -368,6 +368,11 @@ in
     };
   };
 
+  programs.nh = {
+    enable = true;
+    flake = configDir;
+  };
+
   programs.worktrunk = {
     enable = true;
   };
